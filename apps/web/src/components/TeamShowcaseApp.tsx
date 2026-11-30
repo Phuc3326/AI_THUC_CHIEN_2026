@@ -9,6 +9,11 @@ import {
   type TeamInfo,
 } from "@team-showcase/contracts";
 import { defaultTeamApiClient, type TeamApiClient } from "@/lib/api";
+import {
+  ErrorStateBanner,
+  HeroSkeleton,
+  MemberGridSkeleton,
+} from "./FeedbackStates";
 import { HeroSection } from "./HeroSection";
 import { MemberCard } from "./MemberCard";
 import { MemberDetailModal } from "./MemberDetailModal";
@@ -56,7 +61,11 @@ export function TeamShowcaseApp({
         setTeam(data);
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") return;
-        setTeamError(err instanceof Error ? err.message : "Không thể tải thông tin team.");
+        setTeamError(
+          err instanceof Error
+            ? err.message
+            : "Không thể tải thông tin tổng quan nhóm. Vui lòng thử lại."
+        );
       } finally {
         setTeamLoading(false);
       }
@@ -74,7 +83,9 @@ export function TeamShowcaseApp({
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") return;
         setMembersError(
-          err instanceof Error ? err.message : "Không thể tải danh sách thành viên."
+          err instanceof Error
+            ? err.message
+            : "Không thể tải danh sách thành viên. Vui lòng thử lại."
         );
       } finally {
         setMembersLoading(false);
@@ -94,7 +105,9 @@ export function TeamShowcaseApp({
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") return;
         setDetailError(
-          err instanceof Error ? err.message : "Không thể tải hồ sơ chi tiết thành viên."
+          err instanceof Error
+            ? err.message
+            : "Không thể tải hồ sơ chi tiết thành viên. Vui lòng thử lại."
         );
       } finally {
         setDetailLoading(false);
@@ -140,26 +153,16 @@ export function TeamShowcaseApp({
       <SiteHeader teamName={team?.name} />
 
       <main className="flex-1">
-        {teamLoading && (
-          <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8" aria-busy="true">
-            <div className="h-8 w-64 animate-pulse rounded-lg bg-slate-200" />
-            <div className="mt-4 h-6 w-96 max-w-full animate-pulse rounded-lg bg-slate-200" />
-          </section>
-        )}
+        {teamLoading && <HeroSkeleton />}
 
         {!teamLoading && teamError && (
           <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-            <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-rose-900">
-              <p className="font-semibold">Không thể tải thông tin tổng quan nhóm</p>
-              <p className="mt-1 text-sm text-rose-700">{teamError}</p>
-              <button
-                type="button"
-                onClick={() => void loadTeam()}
-                className="mt-4 inline-flex min-h-[44px] items-center rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700"
-              >
-                Thử lại
-              </button>
-            </div>
+            <ErrorStateBanner
+              testId="hero-error"
+              title="Không thể tải thông tin tổng quan nhóm"
+              message={teamError}
+              onRetry={() => void loadTeam()}
+            />
           </section>
         )}
 
@@ -191,35 +194,16 @@ export function TeamShowcaseApp({
             />
           </div>
 
-          {membersLoading && (
-            <div
-              className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4"
-              aria-busy="true"
-              data-testid="members-loading"
-            >
-              {[0, 1, 2, 3].map((idx) => (
-                <div
-                  key={idx}
-                  className="h-72 animate-pulse rounded-2xl border border-slate-200 bg-white p-5"
-                />
-              ))}
-            </div>
-          )}
+          {membersLoading && <MemberGridSkeleton />}
 
           {!membersLoading && membersError && (
-            <div
-              role="alert"
-              className="mt-8 rounded-2xl border border-rose-200 bg-rose-50 p-6 text-rose-900"
-            >
-              <p className="font-semibold">Không thể tải danh sách thành viên</p>
-              <p className="mt-1 text-sm text-rose-700">{membersError}</p>
-              <button
-                type="button"
-                onClick={() => void loadMembers(activeRole)}
-                className="mt-4 inline-flex min-h-[44px] items-center rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700"
-              >
-                Thử lại
-              </button>
+            <div className="mt-8">
+              <ErrorStateBanner
+                testId="members-error"
+                title="Không thể tải danh sách thành viên"
+                message={membersError}
+                onRetry={() => void loadMembers(activeRole)}
+              />
             </div>
           )}
 
