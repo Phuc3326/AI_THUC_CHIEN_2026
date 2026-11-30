@@ -1,0 +1,28 @@
+# Dependencies & Build Outputs
+node_modules/
+.next/
+out/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+
+# Logs & OS
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Test Artifacts (keep E2E-REPORT.md and screenshots if explicitly tracked, ignore Playwright cache)
+playwright-report/
+test-results/
+.playwright/
+
+# Local Reference & Classroom Clones (separate git repositories)
+open-sdlc-skills/
+adlc01-classroom/
