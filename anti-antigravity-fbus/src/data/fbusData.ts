@@ -6,14 +6,14 @@ export interface FbusFeature {
   title: string;
   description: string;
   tier: FeatureTier;
-  annotation: string;
+  note: string;
 }
 
 export interface TeamMember {
   id: string;
   studentId: string;
   fullName: string;
-  roleGroup: "BA/PM" | "Backend" | "Frontend" | "QA/DevOps";
+  roleGroup: "BA/PM" | "Backend" | "Frontend" | "QA";
   roleTitle: string;
   initials: string;
   accentColor: string;
@@ -23,111 +23,110 @@ export interface TeamMember {
   expertise: string[];
   highlights: string[];
   email: string;
-  github: string;
 }
 
 export const STUDENT_FEATURES: FbusFeature[] = [
   {
     id: "st-1",
-    code: "SV-01",
-    title: "Tra cứu chuyến theo ngày & điểm đón",
+    code: "01",
+    title: "Tra cứu chuyến theo ngày và điểm đón",
     description:
-      "Lọc nhanh danh sách xe theo ngày chạy, điểm đón; hiển thị giờ khởi hành, sức chứa và số ghế còn trống realtime.",
+      "Tìm chuyến xe theo ngày chạy và điểm đón, xem rõ giờ khởi hành, sức chứa tối đa và số ghế còn trống.",
     tier: "core",
-    annotation: "Indexed query theo (trip_date, pickup_point)",
+    note: "Hiển thị số chỗ còn lại theo thời gian thực",
   },
   {
     id: "st-2",
-    code: "SV-02",
-    title: "Đăng ký chỗ & Màn hình vé trực quan",
+    code: "02",
+    title: "Đăng ký chỗ & Xem vé trực tiếp",
     description:
-      "Xác nhận ngay 'Đã có chỗ' nếu còn ghế, hoặc tự động vào hàng chờ 'Đang chờ' kèm số thứ tự (#1, #2...) khi xe đầy.",
+      "Chọn chuyến để đăng ký. Màn hình vé hiển thị rõ trạng thái 'Đã có chỗ' hoặc 'Đang chờ' kèm số thứ tự chờ.",
     tier: "core",
-    annotation: "Trả trạng thái ngay trong 1 atomic request",
+    note: "Biết ngay kết quả có chỗ hay thứ tự chờ",
   },
   {
     id: "st-3",
-    code: "SV-03",
-    title: "Hủy chỗ & Tự động đôn hàng chờ (FIFO)",
+    code: "03",
+    title: "Hủy lượt đăng ký & Tự động chuyển chỗ",
     description:
-      "Hủy lượt đã đặt bất kỳ lúc nào trước giờ cut-off; người đứng đầu hàng chờ (#1) lập tức được đôn lên 'Đã có chỗ'.",
+      "Sinh viên chủ động hủy lượt đã đặt. Khi một chỗ đã xác nhận bị hủy, hệ thống tự động chuyển chỗ cho người đứng đầu hàng chờ.",
     tier: "core",
-    annotation: "Transaction đôn #1 + cập nhật thứ tự chờ",
+    note: "Không bỏ trống ghế khi có người hủy",
   },
   {
     id: "st-4",
-    code: "SV-04",
-    title: "Định danh MSSV & Chống đặt trùng chuyến",
+    code: "04",
+    title: "Chống đặt trùng chuyến & trùng giờ",
     description:
-      "Khóa cứng 1 sinh viên chỉ giữ tối đa 1 chỗ trên mỗi chuyến và cảnh báo khi đặt 2 chuyến trùng giờ khởi hành.",
+      "Mỗi sinh viên chỉ giữ tối đa một chỗ trên một chuyến và được cảnh báo nếu đặt hai chuyến trùng giờ chạy.",
     tier: "recommended",
-    annotation: "UNIQUE(trip_id, student_id) ở tầng DB",
+    note: "Đảm bảo công bằng cho toàn bộ sinh viên",
   },
   {
     id: "st-5",
-    code: "SV-05",
-    title: "Mã vé & QR Check-in điện tử",
+    code: "05",
+    title: "Mã vé điểm danh nhanh tại bến",
     description:
-      "Cấp mã vé ngắn (ví dụ FBUS-8421) và QR code ngay trên màn hình vé để đối chiếu lên xe trong 2 giây.",
+      "Mỗi vé được cấp một mã định danh riêng giúp điều phối viên đối chiếu nhanh khi sinh viên lên xe.",
     tier: "recommended",
-    annotation: "Giảm ùn tắc giờ cao điểm tại bến đón",
+    note: "Giảm thời gian chờ xếp hàng tại điểm đón",
   },
   {
     id: "st-6",
-    code: "SV-06",
+    code: "06",
     title: "Nhắc giờ đón & Thông báo đổi lịch",
     description:
-      "Tự động gửi thông báo In-app/Email trước giờ xe chạy 30 phút, khi được đôn từ hàng chờ hoặc khi chuyến đổi giờ.",
+      "Gửi thông báo nhắc giờ trước khi xe chạy và báo ngay khi chuyến có thay đổi giờ khởi hành hoặc điểm đón.",
     tier: "nice-to-have",
-    annotation: "Event-driven notification worker",
+    note: "Hạn chế tình trạng sinh viên lỡ chuyến",
   },
 ];
 
 export const COORDINATOR_FEATURES: FbusFeature[] = [
   {
     id: "co-1",
-    code: "DP-01",
-    title: "Mở chuyến & Chống tranh chấp ghế cuối",
+    code: "01",
+    title: "Mở đăng ký theo từng chuyến",
     description:
-      "Cấu hình giờ chạy, điểm đón, sức chứa. Khi 2 sinh viên cùng bấm đặt ghế cuối, chỉ 1 người xác nhận, người còn lại vào hàng chờ.",
+      "Thiết lập giờ chạy, điểm đón và số ghế. Khi hai sinh viên cùng đặt ghế cuối, chỉ một lượt được xác nhận.",
     tier: "core",
-    annotation: "PostgreSQL SELECT ... FOR UPDATE row lock",
+    note: "Đảm bảo không bao giờ vượt quá số ghế xe",
   },
   {
     id: "co-2",
-    code: "DP-02",
-    title: "Quản lý Có chỗ / Chờ & Điểm danh lên xe",
+    code: "02",
+    title: "Quản lý danh sách Có chỗ & Chờ",
     description:
-      "Tách biệt rõ 2 danh sách Có chỗ và Hàng chờ FIFO; đánh dấu từng sinh viên 'Đã lên xe' và đối chiếu tổng số với sức chứa.",
+      "Xem riêng danh sách sinh viên có chỗ và hàng chờ. Đánh dấu từng sinh viên đã lên xe và đối chiếu với sức chứa.",
     tier: "core",
-    annotation: "Realtime counter: Đã lên xe / Có chỗ / Sức chứa",
+    note: "Kiểm soát chính xác sĩ số thực tế trên xe",
   },
   {
     id: "co-3",
-    code: "DP-03",
-    title: "Đổi lịch / Hủy chuyến kèm phát thông báo",
+    code: "03",
+    title: "Cập nhật lịch & Phát thông báo",
     description:
-      "Cập nhật giờ khởi hành hoặc điểm đón khẩn cấp và tự động gửi thông báo hàng loạt tới toàn bộ hành khách của chuyến.",
+      "Điều chỉnh giờ chạy hoặc điểm đón khi có sự cố và tự động gửi thông báo tới toàn bộ sinh viên đã đăng ký.",
     tier: "nice-to-have",
-    annotation: "Audit log + Broadcast notification",
+    note: "Đồng bộ thông tin tức thì tới hành khách",
   },
   {
     id: "co-4",
-    code: "DP-04",
-    title: "Khóa hủy (Cut-off) & Đánh dấu Vắng mặt",
+    code: "04",
+    title: "Chốt danh sách & Xử lý vắng mặt",
     description:
-      "Chốt danh sách trước giờ chạy và hỗ trợ đánh dấu No-show tại bến để nhường ghế cho sinh viên chờ có mặt trực tiếp.",
+      "Khóa đăng ký sát giờ khởi hành và đánh dấu sinh viên vắng mặt để nhường ghế cho người chờ tại bến.",
     tier: "recommended",
-    annotation: "Tối ưu tỷ lệ lấp đầy ghế thực tế",
+    note: "Tối ưu tỷ lệ lấp đầy chỗ ngồi thực tế",
   },
   {
     id: "co-5",
-    code: "DP-05",
-    title: "Tìm nhanh tại bến & Xuất danh sách CSV",
+    code: "05",
+    title: "Tìm nhanh & Xuất danh sách điểm danh",
     description:
-      "Tìm theo MSSV, tên hoặc mã vé trên giao diện mobile-friendly và xuất file CSV điểm danh phục vụ đối soát vận hành.",
+      "Tìm nhanh theo mã sinh viên hoặc họ tên khi đón khách và tải về danh sách điểm danh phục vụ đối soát.",
     tier: "recommended",
-    annotation: "CSV export an toàn chống formula injection",
+    note: "Thao tác gọn nhẹ ngay trên điện thoại",
   },
 ];
 
@@ -137,99 +136,94 @@ export const TEAM_MEMBERS: TeamMember[] = [
     studentId: "CE200178",
     fullName: "Huỳnh Khắc Kiệt",
     roleGroup: "BA/PM",
-    roleTitle: "Lead Business Analyst & Product Manager",
+    roleTitle: "Business Analyst & Project Manager",
     initials: "HK",
     accentColor: "bg-orange-500",
-    tagline: "Biến bài toán vận tải học đường thành đặc tả chính xác từng edge-case.",
-    bio: "Điều phối lộ trình sản phẩm cho anti_antigravity, chịu trách nhiệm phân tích nghiệp vụ hàng chờ FIFO, quy tắc cut-off và bộ tiêu chí nghiệm thu Must-have / Nice-to-have.",
+    tagline: "Định hình bài toán, luồng nghiệp vụ và điều phối tiến độ nhóm.",
+    bio: "Phụ trách phân tích yêu cầu người dùng, thiết kế quy trình đặt chỗ - hàng chờ và quản lý kế hoạch triển khai sản phẩm cho team anti_antigravity.",
     fbusResponsibility:
-      "Thiết kế luồng nghiệp vụ 2 tác nhân, ma trận trạng thái vé (Confirmed → Boarded / Cancelled / No-show) và kiểm soát phạm vi MVP.",
-    expertise: ["Product Strategy", "BPMN 2.0", "Domain Modeling", "Edge-case Spec", "Agile Delivery"],
+      "Xây dựng luồng nghiệp vụ cho Sinh viên và Điều phối viên, kiểm soát các tình huống hủy chỗ và đôn hàng chờ.",
+    expertise: ["Phân tích nghiệp vụ", "Quản lý dự án", "Thiết kế quy trình", "Kiểm soát phạm vi"],
     highlights: [
-      "Chuẩn hóa 11 luồng nghiệp vụ F-BUS từ 5 yêu cầu gốc với 0 điểm mù concurrency.",
-      "Thiết lập quy trình sprint & tiêu chí nghiệm thu đo lường được cho toàn đội.",
+      "Chuẩn hóa đầy đủ 5 luồng yêu cầu gốc và 6 tính năng mở rộng thực tế.",
+      "Điều phối nhịp nhàng giữa các thành viên để đảm bảo đúng tiến độ.",
     ],
     email: "kiet.ba@anti-antigravity.dev",
-    github: "https://github.com/Phuc3326",
   },
   {
     id: "phuc",
     studentId: "SE201562",
     fullName: "Huỳnh Hữu Phúc",
     roleGroup: "Backend",
-    roleTitle: "Backend & Distributed Systems Architect",
+    roleTitle: "Backend Developer",
     initials: "HP",
     accentColor: "bg-slate-900",
-    tagline: "Thiết kế transaction khóa ghế cuối: nhanh, chuẩn xác, zero-overbooking.",
-    bio: "Kỹ sư Backend phụ trách kiến trúc cơ sở dữ liệu PostgreSQL, cơ chế khóa hàng (SELECT ... FOR UPDATE) xử lý tranh chấp đồng thời và bảo mật API.",
+    tagline: "Xây dựng hệ thống xử lý đặt chỗ chính xác và ổn định.",
+    bio: "Phụ trách thiết kế cấu trúc dữ liệu, xử lý nghiệp vụ đặt ghế cuối khi nhiều người đăng ký cùng lúc và đảm bảo an toàn dữ liệu.",
     fbusResponsibility:
-      "Xây dựng Booking Transaction Engine, đảm bảo 100% không vượt sức chứa khi nhiều sinh viên đặt ghế cuối cùng mili-giây.",
-    expertise: ["Node.js / TypeScript", "PostgreSQL Locking", "ACID Transactions", "REST API", "Security"],
+      "Phát triển luồng đặt chỗ, khóa ghế cuối và cơ chế chống đặt trùng cho từng chuyến xe.",
+    expertise: ["Kiến trúc Backend", "Cơ sở dữ liệu", "Xử lý đồng thời", "Bảo mật hệ thống"],
     highlights: [
-      "Triển khai cơ chế Row-level Lock loại bỏ hoàn toàn race condition ở ghế cuối.",
-      "Thiết kế schema ràng buộc toàn vẹn dữ liệu chống đặt trùng & tự động đôn hàng chờ.",
+      "Đảm bảo khi nhiều người cùng đặt ghế cuối chỉ có một lượt được xác nhận.",
+      "Thiết kế cấu trúc lưu trữ chặt chẽ, không phát sinh đặt vượt sức chứa.",
     ],
     email: "phuc.be@anti-antigravity.dev",
-    github: "https://github.com/Phuc3326",
   },
   {
     id: "ky",
     studentId: "SE200026",
     fullName: "Nguyễn Hà Cao Kỳ",
     roleGroup: "Backend",
-    roleTitle: "Backend & Queue Workflow Engineer",
+    roleTitle: "Backend Developer",
     initials: "CK",
     accentColor: "bg-emerald-600",
-    tagline: "Đảm bảo hàng chờ FIFO công bằng tuyệt đối và thông báo đến đúng giây.",
-    bio: "Chuyên gia thiết kế luồng xử lý bất đồng bộ, hàng chờ ưu tiên theo timestamp và hệ thống gửi nhắc lịch / thông báo đổi chuyến cho sinh viên.",
+    tagline: "Phát triển hàng chờ tự động và hệ thống thông báo chuyến.",
+    bio: "Phụ trách xây dựng logic hàng chờ theo thứ tự, tự động chuyển chỗ khi có người hủy và gửi thông báo nhắc giờ đón.",
     fbusResponsibility:
-      "Phát triển Waitlist Promotion Worker, Notification Dispatcher (nhắc giờ đón 30 phút) và API xuất báo cáo CSV cho điều phối viên.",
-    expertise: ["Queue Systems", "TypeScript", "Cron / Workers", "Email & In-app Push", "API Design"],
+      "Triển khai luồng hủy chỗ - đôn hàng chờ và chức năng thông báo đổi lịch cho hành khách.",
+    expertise: ["Xử lý hàng chờ", "Dịch vụ thông báo", "Quản lý lịch trình", "Báo cáo dữ liệu"],
     highlights: [
-      "Xây dựng thuật toán đôn hàng chờ FIFO tự động kích hoạt ngay trong transaction hủy vé.",
-      "Tích hợp pipeline thông báo thời gian thực khi đổi lịch chuyến hoặc thăng hạng chỗ.",
+      "Tự động đôn đúng người đứng đầu hàng chờ ngay khi có ghế trống.",
+      "Xây dựng luồng nhắc giờ đón và thông báo thay đổi lịch chuyến.",
     ],
     email: "ky.be@anti-antigravity.dev",
-    github: "https://github.com/Phuc3326",
   },
   {
     id: "thanh",
     studentId: "SE204238",
     fullName: "Nguyễn Khắc Thành",
     roleGroup: "Frontend",
-    roleTitle: "Frontend & Interactive UI Engineer",
+    roleTitle: "Frontend Developer",
     initials: "KT",
     accentColor: "bg-sky-600",
-    tagline: "Giao diện tối giản, phản hồi tức thì dưới 100ms trên cả mobile tại bến xe.",
-    bio: "Kỹ sư Frontend chuyên Next.js App Router, Tailwind CSS và micro-interactions, tập trung vào trải nghiệm tra chuyến nhanh và màn hình vé QR rõ nét.",
+    tagline: "Thiết kế giao diện tối giản, dễ dùng trên cả máy tính và điện thoại.",
+    bio: "Phụ trách giao diện tra cứu chuyến, màn hình vé của sinh viên và bảng điểm danh lên xe cho điều phối viên.",
     fbusResponsibility:
-      "Thiết kế UI/UX cho Cổng Sinh viên (tra chuyến, vé trạng thái, thông báo) và Bảng điều phối điểm danh một chạm trên điện thoại.",
-    expertise: ["Next.js / React", "TypeScript", "Tailwind CSS", "Motion UI", "Responsive UX"],
+      "Xây dựng toàn bộ giao diện tương tác mượt mà, rõ ràng trạng thái 'Đã có chỗ' và 'Đang chờ'.",
+    expertise: ["Giao diện Web", "Trải nghiệm người dùng", "Tương thích Mobile", "Tối ưu thao tác"],
     highlights: [
-      "Tối ưu thao tác check-in cho điều phối viên chỉ với 1 chạm và thanh đối chiếu sức chứa.",
-      "Thiết kế hệ thống annotation & phản hồi trạng thái rõ ràng không gây rối mắt.",
+      "Thiết kế màn hình vé trực quan, hiển thị rõ thứ tự chờ.",
+      "Tối ưu bảng điểm danh giúp điều phối viên đánh dấu lên xe nhanh tại bến.",
     ],
     email: "thanh.fe@anti-antigravity.dev",
-    github: "https://github.com/Phuc3326",
   },
   {
     id: "tung",
     studentId: "SE220063",
     fullName: "Dương Minh Tùng",
-    roleGroup: "QA/DevOps",
-    roleTitle: "QA Automation & Reliability Lead",
+    roleGroup: "QA",
+    roleTitle: "QA & Vận hành hệ thống",
     initials: "MT",
     accentColor: "bg-violet-600",
-    tagline: "Bắn 50 request đồng thời vào 1 ghế cuối trước khi cho phép code lên production.",
-    bio: "Chuyên gia kiểm thử tự động và hạ tầng CI/CD, phụ trách viết kịch bản stress-test concurrency, E2E Playwright và đóng gói Docker/Vercel.",
+    tagline: "Kiểm thử toàn trình, đảm bảo hệ thống chạy ổn định giờ cao điểm.",
+    bio: "Phụ trách lập kịch bản kiểm thử các tình huống đặt ghế cuối, hủy vé và vận hành triển khai hệ thống.",
     fbusResponsibility:
-      "Xây dựng bộ test nghiệm thu race condition, kiểm thử luồng hủy-đôn hàng chờ và giám sát độ tin cậy hệ thống.",
-    expertise: ["Playwright E2E", "Concurrency Testing", "Vitest", "Docker & CI/CD", "Observability"],
+      "Kiểm tra chéo toàn bộ 5 luồng nghiệp vụ, xác minh độ chính xác của hàng chờ và đối chiếu số liệu lên xe.",
+    expertise: ["Kiểm thử phần mềm", "Kiểm thử tải cao", "Quản lý chất lượng", "Triển khai hệ thống"],
     highlights: [
-      "Thiết kế kịch bản kiểm thử song song chứng minh 0 lỗi overbooking dưới tải cao.",
-      "Tự động hóa pipeline build, typecheck và kiểm thử toàn trình trước mỗi lần phát hành.",
+      "Xây dựng kịch bản kiểm tra tình huống hai sinh viên cùng đặt một ghế cuối.",
+      "Đảm bảo mọi tính năng hoạt động ổn định trước khi bàn giao.",
     ],
     email: "tung.qa@anti-antigravity.dev",
-    github: "https://github.com/Phuc3326",
   },
 ];
