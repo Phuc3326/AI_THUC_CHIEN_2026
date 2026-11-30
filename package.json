@@ -16,8 +16,8 @@
     "dev:api": "npm run dev -w @team-showcase/api",
     "dev:web": "npm run dev -w @team-showcase/web",
     "build": "npm run build --workspaces --if-present",
-    "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run build -w @team-showcase/contracts && npm run typecheck --workspaces --if-present",
+    "test": "npm run build -w @team-showcase/contracts && npm run test --workspaces --if-present",
     "test:e2e": "playwright test",
     "check": "npm run typecheck && npm test && npm run build"
   },
